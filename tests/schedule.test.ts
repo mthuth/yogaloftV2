@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  buildScheduleCtas,
   filterScheduleClasses,
   formatScheduleReply,
   parseScheduleQuery
@@ -96,8 +97,32 @@ describe("schedule filtering and formatting", () => {
     expect(filtered).toHaveLength(1);
     expect(reply).toContain("Barre Strength");
     expect(reply).toContain("14 spots open");
+    expect(reply).toContain("Use a Sign Up button");
     expect(reply).toContain("Live availability can change");
     expect(reply).not.toContain("Vinyasa Flow");
+  });
+
+  it("builds Mindbody sign-up CTAs for bookable classes", () => {
+    const bookable = normalizeMindbodyClass(sampleMindbodyClass({
+      ClassDescription: { Name: "Barre Strength", Description: "Barre class", SessionType: { Name: "Barre" } },
+      WebCapacity: 20,
+      WebBooked: 6
+    }));
+    const full = normalizeMindbodyClass(sampleMindbodyClass({
+      ClassDescription: { Name: "Deep Stretch", Description: "Stretch class", SessionType: { Name: "Deep Stretch" } },
+      WebCapacity: 20,
+      WebBooked: 20,
+      IsAvailable: true
+    }));
+
+    const ctas = buildScheduleCtas([bookable, full]);
+
+    expect(ctas.map((cta) => cta.label)).toEqual([
+      "View Live Schedule",
+      "Sign Up: Tue 5:45 PM Barre Strength"
+    ]);
+    expect(ctas[1].url).toContain("https://cart.mindbodyonline.com/sites/26017/cart/add_booking?");
+    expect(ctas[1].url).toContain("item%5Bmbo_id%5D=35565");
   });
 
   it("filters out classes outside the parsed date and time window", () => {
@@ -154,6 +179,7 @@ function sampleMindbodyClass(overrides: Record<string, any> = {}): Record<string
     WebCapacity: 20,
     WebBooked: 3,
     Location: {
+      Id: 1,
       Name: "The Yoga Loft"
     },
     ClassDescription: {

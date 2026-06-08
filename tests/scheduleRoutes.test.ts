@@ -55,6 +55,9 @@ describe("MINDBODY schedule routes", () => {
     expect(response.body.reply).toContain("Terri Ward");
     expect(response.body.reply).toContain("17 spots open");
     expect(response.body.cta[0].label).toBe("View Live Schedule");
+    expect(response.body.cta[1].label).toBe("Sign Up: Tue 5:45 PM Barre Strength");
+    expect(response.body.cta[1].url).toContain("https://cart.mindbodyonline.com/sites/26017/cart/add_booking?");
+    expect(response.body.cta[1].url).toContain("item%5Bmbo_id%5D=35565");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -127,6 +130,7 @@ function sampleMindbodyClass(overrides: Record<string, any> = {}): Record<string
     WebCapacity: 20,
     WebBooked: 3,
     Location: {
+      Id: 1,
       Name: "The Yoga Loft"
     },
     ClassDescription: {

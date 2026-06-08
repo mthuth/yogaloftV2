@@ -19,6 +19,12 @@ services:
         value: info@yogaloftohio.com
       - key: MINDBODY_API_BASE_URL
         value: https://api.mindbodyonline.com/public/v6
+      - key: MINDBODY_BOOKING_BASE_URL
+        value: https://cart.mindbodyonline.com
+      - key: MINDBODY_BOOKING_SITE_ID
+        value: 26017
+      - key: MINDBODY_DEFAULT_LOCATION_ID
+        value: 1
       - key: MINDBODY_SCHEDULE_CACHE_TTL_SECONDS
         value: 60
       - key: MINDBODY_SCHEDULE_LOOKAHEAD_DAYS

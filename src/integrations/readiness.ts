@@ -18,6 +18,7 @@ export interface DeliveryReadiness {
   googleSheets: {
     configured: boolean;
     hasSheetId: boolean;
+    hasInteractionSheetId: boolean;
     hasCredentials: boolean;
   };
   googleDocs: {
@@ -42,6 +43,7 @@ export function getDeliveryReadiness(): DeliveryReadiness {
   const hasResendApiKey = Boolean(process.env.RESEND_API_KEY);
   const emailLiveReady = emailMode === "live" && emailProvider === "resend" && hasResendApiKey;
   const hasSheetId = Boolean(process.env.GOOGLE_SHEET_ID);
+  const hasInteractionSheetId = Boolean(process.env.GOOGLE_CHATBOT_INTERACTIONS_SHEET_ID || process.env.GOOGLE_SHEET_ID);
   const hasGoogleDocId = Boolean(process.env.GOOGLE_CHATBOT_DOC_ID);
   const sheetsHaveCredentials = hasGoogleCredentials();
   const docsHaveCredentials = hasGoogleCredentials();
@@ -58,6 +60,10 @@ export function getDeliveryReadiness(): DeliveryReadiness {
 
   if (!hasSheetId || !sheetsHaveCredentials) {
     warnings.push("Google Sheets append is not fully configured.");
+  }
+
+  if (!hasInteractionSheetId || !sheetsHaveCredentials) {
+    warnings.push("Google Sheets interaction logging is not fully configured.");
   }
 
   if (!hasGoogleDocId || !docsHaveCredentials) {
@@ -88,6 +94,7 @@ export function getDeliveryReadiness(): DeliveryReadiness {
     googleSheets: {
       configured: hasSheetId && sheetsHaveCredentials,
       hasSheetId,
+      hasInteractionSheetId,
       hasCredentials: sheetsHaveCredentials
     },
     googleDocs: {

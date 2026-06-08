@@ -4,6 +4,9 @@ export interface MindbodyConfig {
   apiBaseUrl: string;
   apiKey?: string;
   siteId?: string;
+  bookingBaseUrl: string;
+  bookingSiteId: string;
+  defaultLocationId: string;
   cacheTtlSeconds: number;
   lookaheadDays: number;
   maxResults: number;
@@ -15,6 +18,9 @@ export interface MindbodyStatus {
   hasApiKey: boolean;
   hasSiteId: boolean;
   apiBaseUrl: string;
+  bookingBaseUrl: string;
+  bookingSiteId: string;
+  defaultLocationId: string;
   cacheTtlSeconds: number;
   lookaheadDays: number;
   maxResults: number;
@@ -37,6 +43,7 @@ export interface MindbodyClass {
   description: string;
   staffName: string;
   locationName: string;
+  locationId: string | null;
   isCanceled: boolean;
   isAvailable: boolean;
   isBookable: boolean;
@@ -92,6 +99,9 @@ export function getMindbodyConfig(): MindbodyConfig {
     apiBaseUrl: (process.env.MINDBODY_API_BASE_URL || "https://api.mindbodyonline.com/public/v6").replace(/\/$/, ""),
     apiKey: process.env.MINDBODY_API_KEY,
     siteId: process.env.MINDBODY_SITE_ID,
+    bookingBaseUrl: (process.env.MINDBODY_BOOKING_BASE_URL || "https://cart.mindbodyonline.com").replace(/\/$/, ""),
+    bookingSiteId: process.env.MINDBODY_BOOKING_SITE_ID || "26017",
+    defaultLocationId: process.env.MINDBODY_DEFAULT_LOCATION_ID || "1",
     cacheTtlSeconds: parsePositiveInteger(process.env.MINDBODY_SCHEDULE_CACHE_TTL_SECONDS, 60),
     lookaheadDays: parsePositiveInteger(process.env.MINDBODY_SCHEDULE_LOOKAHEAD_DAYS, 7),
     maxResults: parsePositiveInteger(process.env.MINDBODY_SCHEDULE_MAX_RESULTS, 8),
@@ -109,6 +119,9 @@ export function getMindbodyStatus(): MindbodyStatus {
     hasApiKey,
     hasSiteId,
     apiBaseUrl: config.apiBaseUrl,
+    bookingBaseUrl: config.bookingBaseUrl,
+    bookingSiteId: config.bookingSiteId,
+    defaultLocationId: config.defaultLocationId,
     cacheTtlSeconds: config.cacheTtlSeconds,
     lookaheadDays: config.lookaheadDays,
     maxResults: config.maxResults,
@@ -222,6 +235,7 @@ export function normalizeMindbodyClass(item: Record<string, any> = {}): Mindbody
   const sessionType = asRecord(classDescription.SessionType);
   const staff = asRecord(item.Staff);
   const location = asRecord(item.Location);
+  const config = getMindbodyConfig();
   const webCapacity = toNullableNumber(item.WebCapacity);
   const webBooked = toNullableNumber(item.WebBooked);
   const spotsOpen = webCapacity !== null && webBooked !== null ? Math.max(webCapacity - webBooked, 0) : null;
@@ -238,6 +252,7 @@ export function normalizeMindbodyClass(item: Record<string, any> = {}): Mindbody
     description: cleanText(classDescription.Description || ""),
     staffName: cleanText(staff.Name || staff.DisplayName || "Instructor TBA"),
     locationName: cleanText(location.Name || ""),
+    locationId: getLocationId(item, location, config.defaultLocationId),
     isCanceled,
     isAvailable,
     isBookable,
@@ -259,7 +274,9 @@ export function normalizeMindbodyClass(item: Record<string, any> = {}): Mindbody
   return normalized;
 }
 
-export function getMindbodyClassAction(item: Pick<MindbodyClass, "isCanceled" | "isBookable" | "spotsOpen">): MindbodyClassAction {
+export function getMindbodyClassAction(
+  item: Pick<MindbodyClass, "id" | "className" | "isCanceled" | "isBookable" | "locationId" | "spotsOpen" | "startDateTime">
+): MindbodyClassAction {
   const config = getMindbodyConfig();
 
   if (item.isCanceled) {
@@ -272,11 +289,13 @@ export function getMindbodyClassAction(item: Pick<MindbodyClass, "isCanceled" | 
   }
 
   if (item.isBookable) {
+    const bookingUrl = buildMindbodyBookingUrl(item, config);
+
     return {
-      label: "Book",
+      label: bookingUrl ? "Sign Up" : "View Live Schedule",
       kind: "book",
       disabled: false,
-      url: config.bookUrl
+      url: bookingUrl || config.bookUrl
     };
   }
 
@@ -286,6 +305,27 @@ export function getMindbodyClassAction(item: Pick<MindbodyClass, "isCanceled" | 
     disabled: true,
     url: null
   };
+}
+
+export function buildMindbodyBookingUrl(
+  item: Pick<MindbodyClass, "id" | "className" | "locationId" | "startDateTime">,
+  config = getMindbodyConfig()
+): string | null {
+  if (!item.id || !config.bookingSiteId) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    "item[info]": formatMindbodyBookingInfo(item.startDateTime),
+    "item[mbo_id]": item.id,
+    "item[mbo_location_id]": item.locationId || config.defaultLocationId,
+    "item[name]": item.className,
+    "item[type]": "Class",
+    theme: "legacy",
+    widget_type: "schedule"
+  });
+
+  return `${config.bookingBaseUrl}/sites/${encodeURIComponent(config.bookingSiteId)}/cart/add_booking?${params.toString()}`;
 }
 
 export function parseMindbodyDateTime(value: string | null): Date | null {
@@ -460,6 +500,33 @@ function formatDayLabel(isoDate: string): { weekday: string; shortDate: string }
     weekday: new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: MINDBODY_TIME_ZONE }).format(noon),
     shortDate: new Intl.DateTimeFormat("en-US", { month: "2-digit", day: "2-digit", timeZone: MINDBODY_TIME_ZONE }).format(noon)
   };
+}
+
+function formatMindbodyBookingInfo(value: string | null): string {
+  const date = parseMindbodyDateTime(value);
+
+  if (!date) {
+    return "Class";
+  }
+
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: MINDBODY_TIME_ZONE,
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value || "";
+
+  return `${get("weekday")}. ${get("month")} ${get("day")}, ${get("year")} ${get("hour")}:${get("minute")} ${get("dayPeriod").toLowerCase()}`;
+}
+
+function getLocationId(item: Record<string, any>, location: Record<string, any>, fallback: string): string | null {
+  const id = location.Id ?? location.ID ?? location.LocationId ?? location.LocationID ?? item.LocationId ?? item.LocationID ?? fallback;
+  return id === undefined || id === null || id === "" ? null : String(id);
 }
 
 function datePartsFromIsoDate(isoDate: string): Pick<ZonedDateParts, "year" | "month" | "day"> {

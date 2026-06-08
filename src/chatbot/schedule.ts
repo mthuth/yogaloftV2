@@ -12,7 +12,7 @@ import {
   zonedDateTimeToDate,
   type MindbodyClass
 } from "../integrations/mindbody.js";
-import type { ChatResponse } from "../types.js";
+import type { ChatResponse, Cta } from "../types.js";
 
 export interface ScheduleQuery {
   startDateTime: Date;
@@ -60,7 +60,7 @@ export async function buildLiveScheduleResponse(message: string, confidence: num
         intent: "SCHEDULE",
         source: "mindbody",
         confidence,
-        cta: [scheduleCta]
+        cta: buildScheduleCtas(matchingClasses)
       }
     };
   } catch (error) {
@@ -187,8 +187,21 @@ export function formatScheduleReply(classes: MindbodyClass[], query: ScheduleQue
   return [
     heading,
     ...classes.map(formatClassLine),
-    "Live availability can change. Use the schedule link to reserve your spot."
+    classes.some((item) => item.isBookable && item.action.url)
+      ? "Live availability can change. Use a Sign Up button to continue in Mindbody, or use the schedule link to see all classes."
+      : "Live availability can change. Use the schedule link to reserve your spot."
   ].join("\n");
+}
+
+export function buildScheduleCtas(classes: MindbodyClass[]): Cta[] {
+  const signUpCtas = classes
+    .filter((item) => item.isBookable && Boolean(item.action.url))
+    .map((item) => ({
+      label: formatSignUpLabel(item),
+      url: String(item.action.url)
+    }));
+
+  return [scheduleCta, ...signUpCtas];
 }
 
 function dayQuery(
@@ -321,6 +334,23 @@ function formatAvailability(item: MindbodyClass): string {
   }
 
   return item.spotsOpen === 1 ? "1 spot open" : `${item.spotsOpen} spots open`;
+}
+
+function formatSignUpLabel(item: MindbodyClass): string {
+  const date = parseMindbodyDateTime(item.startDateTime);
+
+  if (!date) {
+    return `Sign Up: ${item.className}`;
+  }
+
+  const when = new Intl.DateTimeFormat("en-US", {
+    timeZone: MINDBODY_TIME_ZONE,
+    weekday: "short",
+    hour: "numeric",
+    minute: "2-digit"
+  }).format(date);
+
+  return `Sign Up: ${when} ${item.className}`;
 }
 
 function dateParts(isoDate: string): { year: number; month: number; day: number } {
