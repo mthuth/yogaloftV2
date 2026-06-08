@@ -1,0 +1,104 @@
+{
+  "studio": {
+    "name": "The Yoga Loft",
+    "website": "https://www.yogaloftohio.com",
+    "address": "9280 Dublin Rd, Unit D, Powell, OH 43065",
+    "phone": "614-705-6399",
+    "email": "info@yogaloftohio.com",
+    "preferredContact": "email"
+  },
+  "links": {
+    "schedule": "https://www.yogaloftohio.com/schedule",
+    "contact": "https://www.yogaloftohio.com/contact",
+    "classStyles": "https://www.yogaloftohio.com/yoga-classes",
+    "pricing": "https://www.yogaloftohio.com/pricing",
+    "giftCards": "https://www.yogaloftohio.com/pricing"
+  },
+  "sourceOfRecord": {
+    "default": "The Yoga Loft website is the source of record for public studio facts unless an explicit chatbot requirement is more restrictive or says otherwise.",
+    "conflictRule": "If website content and a chatbot guardrail conflict, the safer or more restrictive chatbot guardrail wins until the business owner explicitly updates the requirement.",
+    "classStyles": "https://www.yogaloftohio.com/yoga-classes"
+  },
+  "offers": {
+    "newStudentSpecial": {
+      "price": "$59",
+      "duration": "1 month",
+      "description": "Unlimited yoga, barre, and strength classes",
+      "canPurchaseOncePerPerson": true,
+      "canBeGifted": true,
+      "autoRenews": false,
+      "commitment": "No commitment"
+    }
+  },
+  "pricing": {
+    "sourceUrl": "https://www.yogaloftohio.com/pricing",
+    "monthlyUnlimited": {
+      "price": "$119/month",
+      "commitment": "3-month commitment",
+      "autoRenews": true,
+      "cancellation": "Cancel online or email info@yogaloftohio.com"
+    },
+    "prepaidUnlimited": {
+      "oneMonthYoga": {
+        "price": "$149",
+        "duration": "1 month",
+        "commitment": "No contract",
+        "monthlyCommitment": "No monthly commitment"
+      },
+      "sixMonthsYoga": {
+        "price": "$675",
+        "duration": "6 months",
+        "monthlyEquivalent": "$112.50/month",
+        "monthlyCommitment": "No monthly commitment"
+      },
+      "yearlyUnlimited": {
+        "price": "$1200",
+        "duration": "1 year",
+        "monthlyEquivalent": "$100/month"
+      }
+    },
+    "classPacks": {
+      "expireAfter": "5-class package expires after 3 months; 10- and 20-class packages expire after 6 months",
+      "shareableBetweenFamilyMembers": false,
+      "refundable": false,
+      "options": [
+        {
+          "name": "5 Class Package",
+          "price": "$115",
+          "perClass": "$23/class",
+          "expiresAfter": "3 months from purchase date"
+        },
+        {
+          "name": "10 Class Package",
+          "price": "$200",
+          "perClass": "$20/class",
+          "expiresAfter": "6 months from purchase date"
+        },
+        {
+          "name": "20 Class Package",
+          "price": "$300",
+          "perClass": "$15/class",
+          "expiresAfter": "6 months from purchase date"
+        }
+      ]
+    },
+    "dropIns": {
+      "price": "$25/class",
+      "refundable": false
+    }
+  },
+  "classCategories": {
+    "yoga": ["Gentle Yoga", "Slow Flow", "Deep Stretch", "Yoga and Meditation", "Vinyasa Flow"],
+    "fitnessStrength": ["Barre Strength", "Total Body Conditioning"]
+  },
+  "classDescriptions": {
+    "Gentle Yoga": "A calming, beginner-friendly class focused on relaxation, breathwork, and gentle stretches. It is a good fit for newcomers or anyone looking to unwind and release tension.",
+    "Yoga and Meditation": "A gentle class that combines yoga with mindful meditation, breath awareness, focus, and mental clarity.",
+    "Deep Stretch": "A slow-paced class with stretches targeting tight muscles and joints. It is ideal for improving flexibility and easing stiffness after a long day or intense workouts.",
+    "Slow Flow": "A beginner-to-intermediate class that introduces foundational yoga sequences while helping build strength, balance, and confidence.",
+    "Vinyasa Flow": "A dynamic, full-body yoga class linking breath to continuous movement. It builds strength, stamina, and flexibility in a challenging, energizing practice.",
+    "Barre Strength": "An energizing, low-impact fitness class combining ballet-inspired movements, bodyweight exercises, resistance bands, and light weights to tone and sculpt the body.",
+    "Total Body Conditioning": "A high-intensity, full-body fitness class designed to build strength, endurance, and power with weights, bodyweight exercises, and cardio movements."
+  },
+  "beginnerRecommendations": ["Gentle Yoga", "Slow Flow", "Deep Stretch"]
+}

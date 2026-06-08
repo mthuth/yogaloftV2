@@ -1,0 +1,15 @@
+{
+  "source": "CHATBOT_REQUIREMENTS_AND_ARCHITECTURE.md",
+  "mvpRules": [
+    "Use The Yoga Loft website as the source of record for public studio facts unless an explicit chatbot requirement is more restrictive or says otherwise.",
+    "If website content and a chatbot guardrail conflict, the safer or more restrictive chatbot guardrail wins until the business owner explicitly updates the requirement.",
+    "Use rules-based responses when a rule matches.",
+    "Use MINDBODY as the source of truth for live schedule questions when the backend integration is configured.",
+    "If MINDBODY is unavailable, link to the live schedule page instead of inventing class times.",
+    "Do not send GA4 events in MVP.",
+    "Do not provide medical advice.",
+    "Do not quote private event pricing.",
+    "Do not expose credentials in frontend code.",
+    "Route billing, refunds, freezes, login issues, lost items, and unknown questions to lead capture or email."
+  ]
+}

@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: yogaloft-v2-chatbot
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        value: https://www.yogaloftohio.com,https://yogaloftohio.com
+      - key: EMAIL_DELIVERY_MODE
+        value: live
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: LEAD_NOTIFICATION_EMAIL
+        value: info@yogaloftohio.com
+      - key: MINDBODY_API_BASE_URL
+        value: https://api.mindbodyonline.com/public/v6
+      - key: MINDBODY_SCHEDULE_CACHE_TTL_SECONDS
+        value: 60
+      - key: MINDBODY_SCHEDULE_LOOKAHEAD_DAYS
+        value: 7
+      - key: MINDBODY_SCHEDULE_MAX_RESULTS
+        value: 8
+      - key: SCHEDULE_BOOK_URL
+        value: https://www.yogaloftohio.com/schedule
+      - key: MINDBODY_API_KEY
+        sync: false
+      - key: MINDBODY_SITE_ID
+        sync: false
+      - key: CHATBOT_RESPONSE_MODE
+        value: ai_first
+      - key: AI_COMPARE_ENABLED
+        value: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: OPENAI_API_KEY
+        sync: false
