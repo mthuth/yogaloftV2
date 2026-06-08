@@ -10,6 +10,9 @@ const envKeys = [
   "MINDBODY_API_KEY",
   "MINDBODY_SITE_ID",
   "MINDBODY_API_BASE_URL",
+  "MINDBODY_BOOKING_BASE_URL",
+  "MINDBODY_BOOKING_SITE_ID",
+  "MINDBODY_DEFAULT_LOCATION_ID",
   "MINDBODY_SCHEDULE_CACHE_TTL_SECONDS",
   "SCHEDULE_BOOK_URL"
 ];
@@ -116,9 +119,15 @@ describe("MINDBODY integration", () => {
     expect(normalized.className).toBe("Barre Strength");
     expect(normalized.description).toBe("High energy class & strength work.");
     expect(normalized.staffName).toBe("Terri Ward");
+    expect(normalized.locationId).toBe("1");
     expect(normalized.spotsOpen).toBe(14);
     expect(normalized.isBookable).toBe(true);
     expect(normalized.action.kind).toBe("book");
+    expect(normalized.action.label).toBe("Sign Up");
+    expect(normalized.action.url).toContain("https://cart.mindbodyonline.com/sites/26017/cart/add_booking?");
+    expect(normalized.action.url).toContain("item%5Bmbo_id%5D=35565");
+    expect(normalized.action.url).toContain("item%5Bmbo_location_id%5D=1");
+    expect(normalized.action.url).toContain("widget_type=schedule");
     expect(JSON.stringify(normalized)).not.toContain("private@example.com");
     expect(JSON.stringify(normalized)).not.toContain("6145551212");
   });
@@ -155,6 +164,7 @@ export function sampleMindbodyClass(overrides: Record<string, any> = {}): Record
     WebCapacity: 20,
     WebBooked: 3,
     Location: {
+      Id: 1,
       Name: "The Yoga Loft"
     },
     ClassDescription: {

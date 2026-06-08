@@ -1,6 +1,7 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { appendInteractionToGoogleDoc } from "../integrations/googleDocs.js";
+import { appendInteractionToGoogleSheets } from "../integrations/googleSheets.js";
 import type { InteractionLogEntry } from "../types.js";
 
 const logDir = path.join(process.cwd(), "logs");
@@ -16,15 +17,22 @@ export async function appendJsonl(filename: string, payload: unknown): Promise<v
 
 export async function logInteraction(entry: InteractionLogEntry): Promise<void> {
   await appendJsonl("chatbot-interactions.jsonl", entry);
-  const docsResult = await appendInteractionToGoogleDoc(entry);
+  const deliveryResults = await Promise.all([
+    appendInteractionToGoogleSheets(entry),
+    appendInteractionToGoogleDoc(entry)
+  ]);
 
-  if (docsResult.status === "failed") {
+  for (const result of deliveryResults) {
+    if (result.status !== "failed") {
+      continue;
+    }
+
     await appendJsonl("chatbot-interaction-delivery-errors.jsonl", {
       interaction_id: entry.interaction_id,
       created_at: new Date().toISOString(),
-      channel: docsResult.channel,
-      message: docsResult.message,
-      error: docsResult.error
+      channel: result.channel,
+      message: result.message,
+      error: result.error
     });
   }
 }

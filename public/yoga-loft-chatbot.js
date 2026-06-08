@@ -104,6 +104,10 @@
       link.className = "yl-chatbot__cta";
       link.href = cta.url;
       link.textContent = cta.label;
+      if (isMindbodyBookingUrl(cta.url)) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
       link.addEventListener("click", function () {
         sendEvent("CTA clicked", {
           label: cta.label,
@@ -114,6 +118,10 @@
     });
 
     container.appendChild(ctaWrap);
+  }
+
+  function isMindbodyBookingUrl(url) {
+    return /^https:\/\/cart\.mindbodyonline\.com\//i.test(String(url || ""));
   }
 
   function fieldLabel(name) {

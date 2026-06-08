@@ -513,7 +513,7 @@ MINDBODY is the source of truth for:
 - Availability
 - Instructor/class changes
 
-The schedule page remains the booking destination and fallback source when MINDBODY is unavailable.
+The schedule page remains the fallback source when MINDBODY is unavailable. For bookable classes, the bot may provide direct Mindbody cart/sign-up links that hand the visitor to Mindbody for login, cart, payment, and final booking.
 
 ### Example Schedule Response
 
@@ -542,6 +542,8 @@ Schedule requirements:
 
 - Use MINDBODY as the source of truth.
 - Do not invent class times, instructors, room locations, or availability.
+- For bookable classes, include a direct Mindbody sign-up CTA when a safe cart URL can be built from the live class ID.
+- The chatbot must not claim that a class has been booked; the visitor must complete booking in Mindbody.
 - If the API is unavailable, fall back to linking users to the live schedule page.
 - Cache schedule data only briefly so the bot does not show stale availability.
 - Always include a “View Live Schedule” CTA after showing class options.
@@ -1040,6 +1042,10 @@ Google Sheet tab: `Chatbot Interactions`
 
 Current production review option:
 
+Google Sheet append log configured with `GOOGLE_CHATBOT_INTERACTIONS_SHEET_ID` and `GOOGLE_CHATBOT_INTERACTIONS_SHEET_RANGE`. The spreadsheet must be shared with the backend service account used for Google integrations.
+
+Optional secondary review option:
+
 Google Doc append log configured with `GOOGLE_CHATBOT_DOC_ID`. The Doc must be shared with the backend service account used for Google integrations.
 
 ### Required Fields
@@ -1278,7 +1284,7 @@ This allows the chatbot to be updated without repeatedly changing Squarespace co
 
 ### MVP Should Not Have
 
-1. Booking, canceling, waitlisting, or changing classes through MINDBODY.
+1. Completing booking, canceling, waitlisting, payment, login, or account changes through MINDBODY.
 2. Payment processing.
 3. Account login.
 4. Membership cancellation processing.

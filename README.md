@@ -54,12 +54,17 @@ Important production variables:
 - `LEAD_NOTIFICATION_EMAIL`
 - `RESEND_API_KEY`
 - `GOOGLE_SHEET_ID`
+- `GOOGLE_CHATBOT_INTERACTIONS_SHEET_ID`
+- `GOOGLE_CHATBOT_INTERACTIONS_SHEET_RANGE`
 - `GOOGLE_CHATBOT_DOC_ID`
 - `GOOGLE_CLIENT_EMAIL`
 - `GOOGLE_PRIVATE_KEY`
 - `MINDBODY_API_KEY`
 - `MINDBODY_SITE_ID`
 - `MINDBODY_API_BASE_URL`
+- `MINDBODY_BOOKING_BASE_URL`
+- `MINDBODY_BOOKING_SITE_ID`
+- `MINDBODY_DEFAULT_LOCATION_ID`
 - `MINDBODY_SCHEDULE_CACHE_TTL_SECONDS`
 - `MINDBODY_SCHEDULE_LOOKAHEAD_DAYS`
 - `MINDBODY_SCHEDULE_MAX_RESULTS`
@@ -69,16 +74,18 @@ Important production variables:
 - `OPENAI_API_KEY`
 - `OPENAI_MODEL`
 
-Email defaults to dry-run mode in development. Google Sheets writes are skipped until the sheet ID and service account credentials are configured. Google Docs interaction logging is skipped until `GOOGLE_CHATBOT_DOC_ID` and the same service account credentials are configured.
+Email defaults to dry-run mode in development. Google Sheets writes are skipped until the sheet ID and service account credentials are configured. Interaction logging to Google Sheets is skipped until `GOOGLE_CHATBOT_INTERACTIONS_SHEET_ID` or `GOOGLE_SHEET_ID` and the same service account credentials are configured. Google Docs interaction logging is skipped until `GOOGLE_CHATBOT_DOC_ID` and service account credentials are configured.
 
-To track chatbot interactions in a Google Doc:
+To track chatbot interactions in the review Google Sheet:
 
-1. Create a Google Doc for chatbot review notes.
-2. Share the Doc with the service account email from `GOOGLE_CLIENT_EMAIL` or `GOOGLE_SERVICE_ACCOUNT_JSON`.
-3. Copy the Doc ID from the URL into `GOOGLE_CHATBOT_DOC_ID`.
-4. Confirm `/api/chatbot-readiness` reports `googleDocs.configured: true`.
+1. Create a tab named `Chatbot Interactions`.
+2. Share the spreadsheet with the service account email from `GOOGLE_CLIENT_EMAIL` or `GOOGLE_SERVICE_ACCOUNT_JSON`.
+3. Set `GOOGLE_CHATBOT_INTERACTIONS_SHEET_ID` to the spreadsheet ID.
+4. Confirm `/api/chatbot-readiness` reports `googleSheets.hasInteractionSheetId: true`.
 
-MINDBODY schedule lookup uses backend-only credentials. Schedule data is cached briefly; the default TTL is 60 seconds.
+Optional Google Doc logging is still supported. For that path, share a Google Doc with the service account and set `GOOGLE_CHATBOT_DOC_ID`.
+
+MINDBODY schedule lookup uses backend-only credentials. Schedule data is cached briefly; the default TTL is 60 seconds. Bookable class CTAs are deep links into Mindbody's cart/sign-up flow; the chatbot does not book, cancel, waitlist, authenticate, or take payment.
 
 `CHATBOT_RESPONSE_MODE` supports:
 

@@ -62,6 +62,52 @@ describe("widget", () => {
     expect(cta.getAttribute("target")).toBeNull();
   });
 
+  it("opens Mindbody booking CTAs in a new tab", async () => {
+    const dom = new JSDOM("<!doctype html><html><head></head><body></body></html>", {
+      url: "https://www.yogaloftohio.com/",
+      runScripts: "dangerously",
+      pretendToBeVisual: true
+    });
+    const script = readFileSync(path.join(process.cwd(), "public/yoga-loft-chatbot.js"), "utf8");
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes("/api/chatbot-event")) {
+        return new Response(JSON.stringify({ success: true }), { status: 200 });
+      }
+
+      return new Response(JSON.stringify({
+        reply: "Here is a class.",
+        intent: "SCHEDULE",
+        source: "mindbody",
+        confidence: 0.9,
+        cta: [{
+          label: "Sign Up: Tue 5:45 PM Barre Strength",
+          url: "https://cart.mindbodyonline.com/sites/26017/cart/add_booking?item%5Bmbo_id%5D=35565"
+        }]
+      }), { status: 200 });
+    });
+
+    Object.defineProperty(dom.window, "fetch", {
+      value: fetchMock,
+      writable: true
+    });
+
+    dom.window.eval(script);
+    dom.window.document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));
+
+    const launcher = dom.window.document.querySelector(".yl-chatbot__launcher") as HTMLButtonElement;
+    launcher.click();
+
+    const quickReply = dom.window.document.querySelector(".yl-chatbot__quick-reply") as HTMLButtonElement;
+    quickReply.click();
+
+    await new Promise((resolve) => setTimeout(resolve, 25));
+
+    const cta = dom.window.document.querySelector(".yl-chatbot__cta") as HTMLAnchorElement;
+    expect(cta.textContent).toBe("Sign Up: Tue 5:45 PM Barre Strength");
+    expect(cta.getAttribute("target")).toBe("_blank");
+    expect(cta.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
   it("submits the text box when Enter is pressed", async () => {
     const { dom, fetchMock } = loadWidget();
     const launcher = dom.window.document.querySelector(".yl-chatbot__launcher") as HTMLButtonElement;
