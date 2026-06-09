@@ -15,7 +15,7 @@ Current state:
 - Bookable classes can show direct Mindbody sign-up handoff CTAs.
 - Lead capture supports email and Google Sheets delivery paths.
 - Local JSONL logging is the first write path; Google Sheets and Google Docs can receive review interactions.
-- A one-command quality gate and SDLC docs are being established.
+- A one-command quality gate and SDLC docs are established.
 
 ## Current / In-Progress Work
 
@@ -25,18 +25,18 @@ Current state:
 | Website source-of-record policy | Done | Public facts default to the Yoga Loft website with explicit guardrail overrides. |
 | AI-first safe-answer mode | Done | Safe intents can use AI wording; high-risk intents stay deterministic. |
 | MINDBODY live schedule | Done | Schedule answers use deterministic live schedule formatting. |
-| Mindbody sign-up handoff | In progress | Direct sign-up CTAs implemented; production validation remains accepted backlog item `FB-007`. |
-| SDLC foundation | In progress | Quality gate, CI, PR checklist, regression strategy, feedback backlog, and decision log. |
+| Mindbody sign-up handoff | Implemented / pending smoke | Direct sign-up CTAs are implemented; production validation remains accepted backlog item `FB-007`. |
+| SDLC foundation | Done | Quality gate, CI, PR checklist, regression strategy, feedback backlog, release checklist, and decision log. |
 
 ## Next Recommended Work
 
-1. Merge and production-smoke the MINDBODY sign-up handoff.
+1. Run local and Render smoke checks for the MINDBODY sign-up handoff.
 2. Validate Render environment variables against README and `.env.example`.
 3. Add external-service timeouts and consistent fallback handling.
-4. Extract chatbot orchestration from `server.ts`.
-5. Add schema validation for public API payloads.
-6. Add website-source drift checks for hard-coded public facts.
-7. Build a lightweight review/admin surface for chatbot interactions.
+4. Add schema validation for public API payloads.
+5. Extract chatbot orchestration from `server.ts`.
+6. Build a lightweight internal review surface for chatbot interactions.
+7. Add website-source drift checks for hard-coded public facts.
 
 ## Known Product Risks
 

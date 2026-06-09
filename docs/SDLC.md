@@ -72,6 +72,7 @@ Before deploy:
 - `/api/mindbody/status` reports expected non-secret status and no credential values.
 - A schedule question returns deterministic MINDBODY output or the safe schedule fallback.
 - A lead-capture flow reaches at least one intended delivery path in production mode.
+- The release checklist in `docs/RELEASE_CHECKLIST.md` is completed for the target environment.
 
 ## Guardrail Rules
 

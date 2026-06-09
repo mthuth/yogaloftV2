@@ -22,7 +22,7 @@ This backlog converts testing notes, review findings, and user feedback into sco
 | `FB-006` | Add website-source drift checks | proposed | QA / knowledge | User source-of-record decision | A report flags local knowledge that may differ from public website facts. |
 | `FB-007` | Validate Mindbody sign-up links after deployment | accepted | Schedule / booking handoff | Live schedule integration | Production smoke confirms sign-up CTAs land in Mindbody and the bot does not imply final booking. |
 | `FB-008` | Build a lightweight admin/review surface | proposed | Review workflow | Chatbot evaluation workflow | Human reviewers can inspect logs, compare AI/rules answers, and mark follow-up actions. |
-| `FB-009` | Formalize release checklist | accepted | SDLC | Stock Trading SDLC adaptation | Every release has quality gate, readiness, live smoke, and guardrail review steps. |
+| `FB-009` | Formalize release checklist | done | SDLC | Stock Trading SDLC adaptation | Every release has quality gate, readiness, live smoke, and guardrail review steps. |
 
 ## Intake Rules
 
