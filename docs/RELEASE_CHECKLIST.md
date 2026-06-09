@@ -6,6 +6,7 @@ Use this checklist before deploying the chatbot or after changing production con
 
 - [ ] Branch is based on the intended latest `origin/main`.
 - [ ] `npm run check:quality` passes.
+- [ ] `CHATBOT_BASE_URL=http://localhost:3000 npm run smoke:chatbot` passes against a local server when runtime behavior changed.
 - [ ] PR description calls out behavior, guardrail, integration, and deployment changes.
 - [ ] `docs/ROADMAP_STATUS.md` and `docs/FEEDBACK_BACKLOG.md` are updated when roadmap state changed.
 
@@ -23,6 +24,7 @@ Use this checklist before deploying the chatbot or after changing production con
 - [ ] `/api/chatbot-readiness` returns expected non-secret readiness for email, Google Sheets, Google Docs, AI, and MINDBODY.
 - [ ] `/api/mindbody/status` returns expected non-secret schedule and booking-link status.
 - [ ] `/api/schedule?days=2` returns normalized schedule data or a safe service error.
+- [ ] `CHATBOT_BASE_URL=<production-url> SMOKE_REQUIRE_LIVE_INTEGRATIONS=true npm run smoke:chatbot` passes after deployment.
 
 ## Chatbot Smoke
 

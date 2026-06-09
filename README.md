@@ -42,6 +42,17 @@ npm run build
 npm run check:quality
 ```
 
+## Smoke Testing
+
+Run a non-mutating smoke check against a local or deployed chatbot base URL:
+
+```bash
+CHATBOT_BASE_URL=http://localhost:3000 npm run smoke:chatbot
+CHATBOT_BASE_URL=https://chatbot.yogaloftohio.com SMOKE_REQUIRE_LIVE_INTEGRATIONS=true npm run smoke:chatbot
+```
+
+The smoke script checks health, readiness, MINDBODY status, schedule lookup, schedule chat, new-student guidance, medical guardrails, and billing/refund handoff behavior. It does not submit leads or change customer accounts.
+
 ## SDLC
 
 This repo uses a lightweight SDLC adapted from the Stock Trading project:
