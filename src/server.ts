@@ -5,6 +5,7 @@ import { buildChatbotReply } from "./chatbot/chatService.js";
 import { getMindbodyStatus, getScheduleWeek } from "./integrations/mindbody.js";
 import { getDeliveryReadiness } from "./integrations/readiness.js";
 import { createId, logEvent } from "./logging/interactionLogger.js";
+import { registerInternalReviewRoutes } from "./routes/internalReview.js";
 import { submitLead } from "./routes/leadHandlers.js";
 import { validateChatRequest, validateEventRequest } from "./routes/validators.js";
 import type { ChatRequest, LeadPayload } from "./types.js";
@@ -82,6 +83,7 @@ export function createApp(): express.Express {
   app.use(express.static(publicDir, {
     maxAge: process.env.NODE_ENV === "production" ? "1h" : 0
   }));
+  registerInternalReviewRoutes(app);
 
   app.get("/healthz", (_req, res) => {
     res.json({

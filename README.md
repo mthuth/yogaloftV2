@@ -74,6 +74,9 @@ Important production variables:
 
 - `ALLOWED_ORIGINS`
 - `EXTERNAL_SERVICE_TIMEOUT_MS`
+- `REVIEW_ADMIN_ENABLED`
+- `REVIEW_ADMIN_USERNAME`
+- `REVIEW_ADMIN_PASSWORD`
 - `EMAIL_DELIVERY_MODE`
 - `EMAIL_PROVIDER`
 - `EMAIL_FROM`
@@ -175,6 +178,10 @@ Query parameters:
 Returns non-secret delivery readiness for email, Google Sheets, Google Docs interaction logging, AI, and MINDBODY. This is useful before testing real lead delivery because local development defaults to email dry-run mode and skipped Google writes until credentials are configured.
 
 The readiness response also reports AI response mode, model, whether an OpenAI key is loaded, and whether AI-first is ready.
+
+## Internal Review
+
+Set `REVIEW_ADMIN_ENABLED=true`, `REVIEW_ADMIN_USERNAME`, and `REVIEW_ADMIN_PASSWORD` to enable the internal interaction review surface at `/internal/review`. The review API reads local JSONL interaction logs, appends reviewer status changes to `logs/chatbot-interaction-reviews.jsonl`, and is protected with Basic Auth. Leave it disabled unless the deployment is intended to expose the internal reviewer UI.
 
 ## Squarespace Embed
 

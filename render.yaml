@@ -13,6 +13,12 @@ services:
         value: https://www.yogaloftohio.com,https://yogaloftohio.com
       - key: EXTERNAL_SERVICE_TIMEOUT_MS
         value: 8000
+      - key: REVIEW_ADMIN_ENABLED
+        value: false
+      - key: REVIEW_ADMIN_USERNAME
+        sync: false
+      - key: REVIEW_ADMIN_PASSWORD
+        sync: false
       - key: EMAIL_DELIVERY_MODE
         value: live
       - key: EMAIL_PROVIDER
