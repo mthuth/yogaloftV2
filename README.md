@@ -39,7 +39,20 @@ If the key is missing, the chatbot falls back to rules and `/api/chatbot-readine
 ```bash
 npm test
 npm run build
+npm run check:quality
 ```
+
+## SDLC
+
+This repo uses a lightweight SDLC adapted from the Stock Trading project:
+
+- One local quality gate: `npm run check:quality`.
+- CI runs the same quality gate on pushes and PRs.
+- PRs use `.github/pull_request_template.md`.
+- Review expectations live in [docs/PR_REVIEW_CHECKLIST.md](docs/PR_REVIEW_CHECKLIST.md).
+- Regression strategy lives in [docs/REGRESSION_STRATEGY.md](docs/REGRESSION_STRATEGY.md).
+- Roadmap decisions and feedback are tracked in [docs/ROADMAP_DECISION_LOG.md](docs/ROADMAP_DECISION_LOG.md), [docs/FEEDBACK_BACKLOG.md](docs/FEEDBACK_BACKLOG.md), and [docs/ROADMAP_STATUS.md](docs/ROADMAP_STATUS.md).
+- Technical architecture and risk backlog live in [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md).
 
 ## Environment
 

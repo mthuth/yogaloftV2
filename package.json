@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "check:quality": "node scripts/check-quality.mjs",
     "dev": "tsx src/index.ts",
     "report:chatbot-eval": "tsx scripts/generate-chatbot-evaluation-report.ts",
     "start": "node dist/index.js",
