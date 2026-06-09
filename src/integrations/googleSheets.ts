@@ -1,4 +1,5 @@
 import { getGoogleAccessToken, getGoogleServiceAccountConfig } from "./googleAuth.js";
+import { fetchWithTimeout } from "./http.js";
 import type { DeliveryResult, InteractionLogEntry, LeadPayload } from "../types.js";
 
 const sheetsScope = "https://www.googleapis.com/auth/spreadsheets";
@@ -70,7 +71,7 @@ async function appendRowToGoogleSheets(options: {
     url.searchParams.set("valueInputOption", "USER_ENTERED");
     url.searchParams.set("insertDataOption", "INSERT_ROWS");
 
-    const response = await fetch(url, {
+    const response = await fetchWithTimeout(url, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -79,7 +80,7 @@ async function appendRowToGoogleSheets(options: {
       body: JSON.stringify({
         values: [options.values]
       })
-    });
+    }, "Google Sheets");
 
     const payload = await response.json().catch(() => ({}));
 

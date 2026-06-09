@@ -1,3 +1,5 @@
+import { fetchWithTimeout } from "./http.js";
+
 export const MINDBODY_TIME_ZONE = "America/New_York";
 
 export interface MindbodyConfig {
@@ -432,7 +434,7 @@ function assertMindbodyConfig(config: MindbodyConfig): void {
 
 async function mindbodyRequest(pathname: string, config: MindbodyConfig): Promise<Record<string, any>> {
   try {
-    const response = await fetch(`${config.apiBaseUrl}${pathname}`, {
+    const response = await fetchWithTimeout(`${config.apiBaseUrl}${pathname}`, {
       method: "GET",
       headers: {
         Accept: "application/json",
@@ -441,7 +443,7 @@ async function mindbodyRequest(pathname: string, config: MindbodyConfig): Promis
         SiteId: String(config.siteId),
         "User-Agent": "YogaLoftChatbot/0.1"
       }
-    });
+    }, "MINDBODY");
     const payload = await response.json().catch(() => ({}));
 
     if (!response.ok) {

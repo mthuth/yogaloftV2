@@ -9,6 +9,7 @@ import { getMindbodyStatus, getScheduleWeek } from "./integrations/mindbody.js";
 import { getDeliveryReadiness } from "./integrations/readiness.js";
 import { createId, logEvent, logInteraction } from "./logging/interactionLogger.js";
 import { submitLead } from "./routes/leadHandlers.js";
+import { validateChatRequest, validateEventRequest } from "./routes/validators.js";
 import type { ChatRequest, ChatResponse, InteractionLogEntry, LeadPayload } from "./types.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -74,10 +75,6 @@ function rateLimitMiddleware(req: Request, res: Response, next: NextFunction): v
   next();
 }
 
-function sanitizeMessage(value: unknown): string {
-  return typeof value === "string" ? value.trim().slice(0, 1000) : "";
-}
-
 export function createApp(): express.Express {
   const app = express();
 
@@ -132,18 +129,19 @@ export function createApp(): express.Express {
   });
 
   app.post("/api/chatbot", async (req: Request<unknown, unknown, ChatRequest>, res) => {
-    const message = sanitizeMessage(req.body.message);
-    const conversationId = typeof req.body.conversationId === "string" && req.body.conversationId.trim()
-      ? req.body.conversationId.trim().slice(0, 100)
-      : createId("conv");
-    const pageUrl = typeof req.body.pageUrl === "string" ? req.body.pageUrl.trim().slice(0, 1000) : "";
+    const validation = validateChatRequest(req.body);
 
-    if (!message) {
+    if (!validation.valid || !validation.value) {
       res.status(400).json({
-        error: "Message is required."
+        error: "Chat validation failed.",
+        errors: validation.errors
       });
       return;
     }
+
+    const message = validation.value.message;
+    const conversationId = validation.value.conversationId || createId("conv");
+    const pageUrl = validation.value.pageUrl || "";
 
     const detected = detectIntent(message);
     const ruleResponse = buildRuleResponse(detected.intent, detected.confidence, message);
@@ -161,7 +159,7 @@ export function createApp(): express.Express {
     }
 
     const requestForAi = {
-      ...req.body,
+      ...validation.value,
       message,
       conversationId,
       pageUrl
@@ -219,11 +217,21 @@ export function createApp(): express.Express {
   });
 
   app.post("/api/chatbot-event", async (req, res) => {
+    const validation = validateEventRequest(req.body);
+
+    if (!validation.valid || !validation.value) {
+      res.status(400).json({
+        error: "Event validation failed.",
+        errors: validation.errors
+      });
+      return;
+    }
+
     await logEvent({
-      conversation_id: typeof req.body.conversationId === "string" ? req.body.conversationId.slice(0, 100) : null,
-      event_type: typeof req.body.eventType === "string" ? req.body.eventType.slice(0, 100) : "unknown",
-      page_url: typeof req.body.pageUrl === "string" ? req.body.pageUrl.slice(0, 1000) : null,
-      metadata: req.body.metadata && typeof req.body.metadata === "object" ? req.body.metadata : {}
+      conversation_id: validation.value.conversationId,
+      event_type: validation.value.eventType,
+      page_url: validation.value.pageUrl,
+      metadata: validation.value.metadata
     }).catch(() => undefined);
 
     res.json({

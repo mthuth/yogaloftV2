@@ -1,4 +1,5 @@
 import { createSign } from "node:crypto";
+import { fetchWithTimeout } from "./http.js";
 
 export interface GoogleServiceAccountConfig {
   clientEmail: string;
@@ -51,7 +52,7 @@ export async function getGoogleAccessToken(config: GoogleServiceAccountConfig, s
   signer.end();
   const signature = signer.sign(config.privateKey).toString("base64url");
 
-  const response = await fetch("https://oauth2.googleapis.com/token", {
+  const response = await fetchWithTimeout("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded"
@@ -60,7 +61,7 @@ export async function getGoogleAccessToken(config: GoogleServiceAccountConfig, s
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: `${unsignedToken}.${signature}`
     })
-  });
+  }, "Google OAuth");
 
   const payload = await response.json().catch(() => ({}));
 

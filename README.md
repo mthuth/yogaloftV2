@@ -73,6 +73,7 @@ Copy `.env.example` to `.env` for local development.
 Important production variables:
 
 - `ALLOWED_ORIGINS`
+- `EXTERNAL_SERVICE_TIMEOUT_MS`
 - `EMAIL_DELIVERY_MODE`
 - `EMAIL_PROVIDER`
 - `EMAIL_FROM`
