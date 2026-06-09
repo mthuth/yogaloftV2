@@ -1,4 +1,5 @@
 import { knowledge } from "../data/knowledge.js";
+import { fetchWithTimeout } from "../integrations/http.js";
 import type { ChatIntent, ChatRequest, ChatResponse } from "../types.js";
 
 export type ChatbotResponseMode = "rules" | "ai_first";
@@ -183,7 +184,7 @@ function buildWebsiteKnowledgeContext(): string {
 
 async function postOpenAiResponse(input: Array<{ role: "system" | "user"; content: string }>, maxOutputTokens: number): Promise<string | null> {
   const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
-  const response = await fetch("https://api.openai.com/v1/responses", {
+  const response = await fetchWithTimeout("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
@@ -195,7 +196,7 @@ async function postOpenAiResponse(input: Array<{ role: "system" | "user"; conten
       max_output_tokens: maxOutputTokens,
       input
     })
-  });
+  }, "OpenAI");
 
   const payload = await response.json().catch(() => ({}));
 

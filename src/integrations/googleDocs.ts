@@ -1,4 +1,5 @@
 import { getGoogleAccessToken, getGoogleServiceAccountConfig } from "./googleAuth.js";
+import { fetchWithTimeout } from "./http.js";
 import type { DeliveryResult, InteractionLogEntry } from "../types.js";
 
 const docsScope = "https://www.googleapis.com/auth/documents";
@@ -68,11 +69,11 @@ export async function appendInteractionToGoogleDoc(entry: InteractionLogEntry): 
   try {
     const accessToken = await getGoogleAccessToken(config, [docsScope]);
     const documentUrl = `https://docs.googleapis.com/v1/documents/${encodeURIComponent(documentId)}`;
-    const documentResponse = await fetch(documentUrl, {
+    const documentResponse = await fetchWithTimeout(documentUrl, {
       headers: {
         Authorization: `Bearer ${accessToken}`
       }
-    });
+    }, "Google Docs");
     const documentPayload = await documentResponse.json().catch(() => ({}));
 
     if (!documentResponse.ok) {
@@ -86,7 +87,7 @@ export async function appendInteractionToGoogleDoc(entry: InteractionLogEntry): 
 
     const endIndex = getDocumentEndIndex(documentPayload as GoogleDocPayload);
     const insertText = `${endIndex > 1 ? "\n" : ""}${formatInteractionForGoogleDoc(entry)}`;
-    const appendResponse = await fetch(`${documentUrl}:batchUpdate`, {
+    const appendResponse = await fetchWithTimeout(`${documentUrl}:batchUpdate`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -104,7 +105,7 @@ export async function appendInteractionToGoogleDoc(entry: InteractionLogEntry): 
           }
         ]
       })
-    });
+    }, "Google Docs");
     const appendPayload = await appendResponse.json().catch(() => ({}));
 
     if (!appendResponse.ok) {

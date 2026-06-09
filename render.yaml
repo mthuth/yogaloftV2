@@ -11,6 +11,8 @@ services:
         value: production
       - key: ALLOWED_ORIGINS
         value: https://www.yogaloftohio.com,https://yogaloftohio.com
+      - key: EXTERNAL_SERVICE_TIMEOUT_MS
+        value: 8000
       - key: EMAIL_DELIVERY_MODE
         value: live
       - key: EMAIL_PROVIDER

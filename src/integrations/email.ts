@@ -1,4 +1,5 @@
 import type { DeliveryResult, LeadPayload } from "../types.js";
+import { fetchWithTimeout } from "./http.js";
 
 function formatLeadText(lead: LeadPayload): string {
   return [
@@ -51,7 +52,7 @@ export async function sendLeadEmail(lead: LeadPayload): Promise<DeliveryResult> 
   }
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
+    const response = await fetchWithTimeout("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
@@ -63,7 +64,7 @@ export async function sendLeadEmail(lead: LeadPayload): Promise<DeliveryResult> 
         subject: `Yoga Loft chatbot lead: ${lead.interestType || "Question"}`,
         text: formatLeadText(lead)
       })
-    });
+    }, "Resend email");
 
     const payload = await response.json().catch(() => ({}));
 
@@ -90,4 +91,3 @@ export async function sendLeadEmail(lead: LeadPayload): Promise<DeliveryResult> 
     };
   }
 }
-
