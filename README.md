@@ -53,6 +53,17 @@ CHATBOT_BASE_URL=https://chatbot.yogaloftohio.com SMOKE_REQUIRE_LIVE_INTEGRATION
 
 The smoke script checks health, readiness, MINDBODY status, schedule lookup, schedule chat, new-student guidance, medical guardrails, and billing/refund handoff behavior. It does not submit leads or change customer accounts.
 
+## Source Drift Report
+
+Run an explicit website-source drift report when pricing, class styles, new-student offers, schedule links, or contact facts may have changed:
+
+```bash
+npm run report:source-drift
+SOURCE_DRIFT_REPORT_PATH=reports/website-source-drift.md npm run report:source-drift
+```
+
+This command fetches Yoga Loft website source pages and compares them with approved local public facts. It is not part of `npm run check:quality` because it depends on live website availability.
+
 ## SDLC
 
 This repo uses a lightweight SDLC adapted from the Stock Trading project:

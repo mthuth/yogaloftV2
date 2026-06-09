@@ -65,7 +65,17 @@ npm run report:chatbot-eval
 
 Use it when rules, AI-first prompts, website-derived facts, or guardrails change in a way that needs human preference review.
 
-### 5. Production Readiness Smoke
+### 5. Website Source Drift Report
+
+The website-source drift report compares key local public facts against Yoga Loft source pages:
+
+```bash
+npm run report:source-drift
+```
+
+Use it when pricing, class styles, new-student offers, contact facts, or source links may have changed. It is intentionally explicit rather than part of the default quality gate because it depends on live website availability.
+
+### 6. Production Readiness Smoke
 
 Use these checks before production deploy or after configuration changes:
 

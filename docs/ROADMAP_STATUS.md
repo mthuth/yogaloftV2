@@ -27,16 +27,20 @@ Current state:
 | MINDBODY live schedule | Done | Schedule answers use deterministic live schedule formatting. |
 | Mindbody sign-up handoff | Implemented / pending smoke | Direct sign-up CTAs are implemented; production validation remains accepted backlog item `FB-007`. |
 | SDLC foundation | Done | Quality gate, CI, PR checklist, regression strategy, feedback backlog, release checklist, and decision log. |
+| Backend reliability hardening | Done | External OpenAI, MINDBODY, Resend, Google Sheets, and Google Docs calls use explicit timeout handling. |
+| Public API validation | Done | Chat, lead, and event routes return safe validation errors for invalid payloads. |
+| Chat orchestration service | Done | Chat route delegates intent/rules, schedule, AI, and logging orchestration to a service layer. |
+| Internal review surface | Done | Env-protected Basic Auth page/API can inspect interaction logs and append reviewer status notes. |
+| Website source drift report | Done | Explicit report command compares key local public facts against Yoga Loft website source pages. |
 
 ## Next Recommended Work
 
 1. Run local and Render smoke checks for the MINDBODY sign-up handoff.
 2. Validate Render environment variables against README and `.env.example`.
-3. Add external-service timeouts and consistent fallback handling.
-4. Add schema validation for public API payloads.
-5. Extract chatbot orchestration from `server.ts`.
-6. Build a lightweight internal review surface for chatbot interactions.
-7. Add website-source drift checks for hard-coded public facts.
+3. Confirm the internal review surface remains disabled by default in production unless intentionally enabled with credentials.
+4. Improve durable interaction logging beyond local JSONL files.
+5. Make rules more data-driven and reviewable.
+6. Use the website-source drift report whenever public facts may have changed.
 
 ## Known Product Risks
 
