@@ -1,16 +1,13 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { detectIntent } from "./chatbot/intents.js";
-import { buildRuleResponse } from "./chatbot/rules.js";
-import { buildLiveScheduleResponse } from "./chatbot/schedule.js";
-import { generateAiComparison, generateAiFirstAnswer, getChatbotResponseMode } from "./chatbot/aiCompare.js";
+import { buildChatbotReply } from "./chatbot/chatService.js";
 import { getMindbodyStatus, getScheduleWeek } from "./integrations/mindbody.js";
 import { getDeliveryReadiness } from "./integrations/readiness.js";
-import { createId, logEvent, logInteraction } from "./logging/interactionLogger.js";
+import { createId, logEvent } from "./logging/interactionLogger.js";
 import { submitLead } from "./routes/leadHandlers.js";
 import { validateChatRequest, validateEventRequest } from "./routes/validators.js";
-import type { ChatRequest, ChatResponse, InteractionLogEntry, LeadPayload } from "./types.js";
+import type { ChatRequest, LeadPayload } from "./types.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -143,72 +140,14 @@ export function createApp(): express.Express {
     const conversationId = validation.value.conversationId || createId("conv");
     const pageUrl = validation.value.pageUrl || "";
 
-    const detected = detectIntent(message);
-    const ruleResponse = buildRuleResponse(detected.intent, detected.confidence, message);
-    let responseForAi: ChatResponse & { matchedRuleId: string } = ruleResponse;
-    let scheduleError: string | undefined;
-
-    if (detected.intent === "SCHEDULE") {
-      const scheduleResult = await buildLiveScheduleResponse(message, detected.confidence);
-
-      if (scheduleResult.response) {
-        responseForAi = scheduleResult.response;
-      } else {
-        scheduleError = scheduleResult.error;
-      }
-    }
-
-    const requestForAi = {
+    const response = await buildChatbotReply({
       ...validation.value,
       message,
       conversationId,
       pageUrl
-    };
-    const aiFirst = await generateAiFirstAnswer({
-      request: requestForAi,
-      ruleResponse: responseForAi,
-      matchedKeywords: detected.matchedKeywords
     });
-    const responseMode = getChatbotResponseMode();
-    const aiComparison = responseMode === "rules"
-      ? await generateAiComparison(requestForAi, responseForAi.reply)
-      : null;
-    const finalResponse: ChatResponse & { matchedRuleId?: string } = aiFirst.reply
-      ? {
-        ...responseForAi,
-        reply: aiFirst.reply,
-        source: "ai"
-      }
-      : responseForAi;
-    const aiLogText = aiFirst.reply || aiFirst.error || aiComparison;
 
-    const logEntry: InteractionLogEntry = {
-      interaction_id: createId("int"),
-      created_at: new Date().toISOString(),
-      conversation_id: conversationId,
-      page_url: pageUrl || null,
-      user_message: message,
-      detected_intent: detected.intent,
-      confidence: detected.confidence,
-      matched_rule_id: responseForAi.matchedRuleId,
-      rule_response: ruleResponse.reply,
-      ai_response: aiLogText,
-      final_response: finalResponse.reply,
-      response_source: finalResponse.source,
-      cta_labels: finalResponse.cta.map((cta) => cta.label),
-      cta_urls: finalResponse.cta.map((cta) => cta.url),
-      lead_triggered: Boolean(finalResponse.leadPrompt),
-      lead_type: finalResponse.leadPrompt?.interestType || null,
-      user_clicked_cta: null,
-      reviewer_status: "unreviewed",
-      reviewer_notes: "",
-      error: aiFirst.status === "failed" || aiFirst.status === "rejected" ? aiFirst.error : scheduleError
-    };
-
-    await logInteraction(logEntry).catch(() => undefined);
-
-    const { matchedRuleId: _matchedRuleId, ...publicResponse } = finalResponse;
-    res.json(publicResponse);
+    res.json(response);
   });
 
   app.post("/api/chatbot-lead", async (req: Request<unknown, unknown, LeadPayload>, res) => {
